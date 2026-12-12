@@ -28,7 +28,17 @@ Setup ini dikembangkan dari tema [termuxvoid/MorphShell](https://github.com/term
 
 ## Cara pasang
 
-Backup config lama, lalu download `config.fish` dari repo ini langsung ke tempat aslinya:
+Struktur repo ini sama seperti repo MorphShell asli, jadi pasangnya cukup clone lalu jalankan installer:
+
+```bash
+git clone https://github.com/GsmXteaM77/morphshell-30-tema
+cd morphshell-30-tema
+bash install.sh
+```
+
+Installer akan memasang dependensi yang belum ada (`git`, `tte`, `fish`, `eza`, `bat`, `starship`), mengganti shell ke fish, menanyakan nama prompt, lalu menyalin `assets/config.fish`, `assets/motd` (banner awal ke `~/.config/morphshell`), `assets/colors.properties`, dan `assets/starship.toml` ke tempatnya. Font diunduh dari repo MorphShell asli saat install karena file binary.
+
+Sudah pakai MorphShell dan cuma mau ganti config-nya saja? Backup config lama, lalu download `config.fish` langsung ke tempat aslinya:
 
 ```bash
 cp ~/.config/fish/config.fish ~/.config/fish/config.fish.bak
@@ -41,7 +51,11 @@ Tutup Termux, buka lagi, lalu ketik `clear` berkali-kali untuk berganti tema. Pe
 
 ## Isi repo
 
-- `config.fish` — file utama, semua tema dan motto tertanam di dalamnya
+- `install.sh` — installer, sama seperti repo aslinya
+- `assets/config.fish` — config versi 30 tema, semua tema dan motto tertanam di dalamnya
+- `assets/motd` — banner awal yang disalin ke `~/.config/morphshell`
+- `assets/colors.properties` dan `assets/starship.toml` — dari repo MorphShell asli
+- `config.fish` — salinan file utama di root, untuk pasang cepat pakai `curl`
 - `themes/` — 30 file banner `.bin` (teks ANSI) sebagai sumber tema
 
 ## Kredit
