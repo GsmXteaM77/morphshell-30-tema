@@ -22,7 +22,9 @@ efek animasi tte, info dinamis, dan
 warna prompt mengikuti tema.
 ${RESET}"
 
-rm -rf $PREFIX/etc/motd
+if [ -n "${PREFIX:-}" ] && [ -e "$PREFIX/etc/motd" ]; then
+  rm -rf -- "$PREFIX/etc/motd"
+fi
 DEPS=(git tte fish eza bat starship)
 
 echo -e "${CYAN}[*] Checking dependencies...${RESET}"
@@ -54,8 +56,21 @@ chsh -s fish
 
 read -rp "Enter prompt name [CrackMe]: " NAME
 NAME="${NAME:-CrackMe}"
+# Sanitasi nama prompt: hanya huruf, angka, spasi, titik, strip, underscore
+NAME="$(printf '%s' "$NAME" | tr -cd 'A-Za-z0-9 _.-' | cut -c1-24)"
+NAME="$(printf '%s' "$NAME" | sed 's/^ *//; s/ *$//')"
+NAME="${NAME:-CrackMe}"
 
 mkdir -p ~/.config/fish ~/.config ~/.termux
+
+# Backup konfigurasi lama sebelum ditimpa
+BACKUP_SUFFIX=".bak-$(date +%Y%m%d%H%M%S)"
+for f in ~/.config/fish/config.fish ~/.termux/colors.properties ~/.config/starship.toml ~/.config/morphshell; do
+  if [ -e "$f" ]; then
+    cp "$f" "$f$BACKUP_SUFFIX"
+    echo -e "${CYAN}[*] Backup: $f$BACKUP_SUFFIX${RESET}"
+  fi
+done
 
 # config.fish versi 30 tema (nama prompt dan salam mengikuti $NAME)
 sed "s/CrackMe/$NAME/g" "$ASSETS/config.fish" > ~/.config/fish/config.fish

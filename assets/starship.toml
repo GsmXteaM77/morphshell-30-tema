@@ -1,3 +1,4 @@
+# Dibuat otomatis oleh morphshell, warna mengikuti tema banner.
 format = """
 [╭](bold overlay1)$username\
 $directory\

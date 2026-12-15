@@ -4,15 +4,40 @@ end
 
 # morphshell-30-tema v4: 30 tema dan 30 motto tampil acak, tidak
 # mengulang tema atau motto yang sama dua kali berturut-turut.
-# yang sama dua kali berturut-turut.
 # Fitur: banner berganti tiap buka Termux / clear, info dinamis
 # (salam, tanggal, baterai, storage, IP), quote acak, dan warna
 # prompt Starship mengikuti tema. Semua dalam satu file config.fish.
 
+function __morphshell_is_root
+    test (id -u 2>/dev/null) = 0
+end
+
 function __morphshell_starship --argument-names accent
+    mkdir -p ~/.config
+    set -l starship_file ~/.config/starship.toml
+    set -l hash_file ~/.config/morphshell-starship-hash
+    # Jangan timpa edit manual: kalau isi file beda dari hash hasil
+    # generate terakhir, berarti diubah tangan, biarkan saja.
+    if test -e $starship_file; and test -r $hash_file; and command -q sha256sum
+        set -l current_hash (sha256sum $starship_file | string split ' ')[1]
+        set -l saved_hash (command cat $hash_file)
+        if test "$current_hash" != "$saved_hash"
+            return
+        end
+        # Warna tema sama dengan yang sudah tertulis, tidak perlu tulis ulang
+        if string match -q "*#$accent*" -- (command cat $starship_file)
+            return
+        end
+    else if test -e $starship_file; and not string match -q '*Dibuat otomatis oleh morphshell*' -- (command cat $starship_file)
+        # File bukan hasil morphshell dan belum ada hash: anggap manual.
+        if not test -e ~/.config/starship.toml.orig
+            cp $starship_file ~/.config/starship.toml.orig
+        end
+        return
+    end
     # Backup starship.toml asli sekali saja
-    if test -e ~/.config/starship.toml; and not test -e ~/.config/starship.toml.orig
-        cp ~/.config/starship.toml ~/.config/starship.toml.orig
+    if test -e $starship_file; and not test -e ~/.config/starship.toml.orig
+        cp $starship_file ~/.config/starship.toml.orig
     end
     set -l template '# Dibuat otomatis oleh morphshell, warna mengikuti tema banner.
 # Config asli tersimpan di starship.toml.orig
@@ -33,7 +58,10 @@ time_format = "%H:%M"
 success_symbol = "[➤](bold #__COLOR__)"
 error_symbol = "[➤](bold red)"
 '
-    printf '%s' $template | string replace --all __COLOR__ $accent > ~/.config/starship.toml
+    printf '%s' $template | string replace --all __COLOR__ $accent > $starship_file
+    if command -q sha256sum
+        sha256sum $starship_file | string split ' ' | head -1 > $hash_file
+    end
 end
 
 function __morphshell_info --argument-names accent theme_name
@@ -52,8 +80,17 @@ function __morphshell_info --argument-names accent theme_name
 
     set -l baterai ""
     if command -q termux-battery-status
-        set -l batt (termux-battery-status 2>/dev/null)
-        set -l pct (string match -r '"percentage": ([0-9]+)' -- $batt)[2]
+        set -l batt
+        if command -q timeout
+            set batt (timeout 2 termux-battery-status 2>/dev/null)
+        else
+            set batt (termux-battery-status 2>/dev/null)
+        end
+        set -l pct_match (string match -r '"percentage": ([0-9]+)' -- $batt)
+        set -l pct ""
+        if test (count $pct_match) -ge 2
+            set pct $pct_match[2]
+        end
         if test -n "$pct"
             set baterai "Baterai $pct%"
             if string match -q '*"status": "CHARGING"*' -- $batt
@@ -62,12 +99,24 @@ function __morphshell_info --argument-names accent theme_name
         end
     end
 
-    set -l storage "Storage bebas "(df -h --output=avail ~ 2>/dev/null | tail -1 | string trim)
+    set -l avail (df -h --output=avail ~ 2>/dev/null | tail -1 | string trim)
+    if test -z "$avail"
+        set avail (df -h ~ 2>/dev/null | awk 'NR==2 {print $4}')
+    end
+    set -l storage "Storage bebas $avail"
 
     set -l ip ""
     if command -q termux-wifi-connectioninfo
-        set -l wifi (termux-wifi-connectioninfo 2>/dev/null)
-        set ip (string match -r '"ip": "([0-9.]+)"' -- $wifi)[2]
+        set -l wifi
+        if command -q timeout
+            set wifi (timeout 2 termux-wifi-connectioninfo 2>/dev/null)
+        else
+            set wifi (termux-wifi-connectioninfo 2>/dev/null)
+        end
+        set -l ip_match (string match -r '"ip": "([0-9.]+)"' -- $wifi)
+        if test (count $ip_match) -ge 2
+            set ip $ip_match[2]
+        end
         if test "$ip" = "0.0.0.0"
             set ip ""
         end
@@ -104,6 +153,7 @@ function __morphshell_info --argument-names accent theme_name
         "Hari ini belajar, besok mengajar." \
         "Batasmu hanya sejauh rasa penasaranmu." \
         "Tetap rendah hati, setinggi apa pun aksesmu."
+    mkdir -p ~/.config
     set -l motto_file ~/.config/morphshell-motto-index
     set -l motto_last -1
     if test -r $motto_file
@@ -141,6 +191,12 @@ function __morphshell_info --argument-names accent theme_name
 end
 
 function fish_greeting
+    # MorphShell hanya untuk user Termux biasa. Di root greeting
+    # dimatikan total supaya tidak ada banner berulang / prompt hilang.
+    if __morphshell_is_root
+        return
+    end
+    mkdir -p ~/.config
     set -l index_file ~/.config/morphshell-index
     set -l last -1
     if test -r $index_file
@@ -1088,7 +1144,11 @@ lIDilIDilIDilIDilIDilIDilIDila8bWzBtCgoK' | base64 -d > ~/.config/morphshell
     end
     printf '%s\n' $index > $index_file
     __morphshell_starship $accent
-    tte --frame-rate 666 -i ~/.config/morphshell --random-effect
+    if command -q tte
+        tte --frame-rate 666 -i ~/.config/morphshell --random-effect
+    else if test -r ~/.config/morphshell
+        command cat ~/.config/morphshell
+    end
     __morphshell_info $accent $theme_name
 end
 
@@ -1104,16 +1164,23 @@ alias .3='cd ../../..'
 alias .4='cd ../../../..'
 alias .5='cd ../../../../..'
 
-# clear variable
-alias clear='bash -c "clear"; fish_greeting'
+# clear: bersihkan layar lalu tampilkan greeting (mode biasa saja)
+function clear
+    bash -c "clear"
+    if not __morphshell_is_root
+        fish_greeting
+    end
+end
 alias clr='tput clear'
 
 
-# colorfull ls using eza
-alias la='eza -al --color=always --group-directories-first'
-alias ls='eza --color=always --group-directories-first'
-alias ll='eza -l --color=always --group-directories-first'
-alias lt='eza -a --color=always --group-directories-first'
+# colorfull ls using eza (hanya kalau eza terpasang)
+if command -q eza
+    alias la='eza -al --color=always --group-directories-first'
+    alias ls='eza --color=always --group-directories-first'
+    alias ll='eza -l --color=always --group-directories-first'
+    alias lt='eza -a --color=always --group-directories-first'
+end
 
 # colors for man page and less output
 export LESS_TERMCAP_mb=$(tput bold; tput setaf 1)
@@ -1126,7 +1193,11 @@ export LESS_TERMCAP_us=$(tput smul; tput bold; tput setaf 2)
 export LESS_TERMCAP_mr=$(tput rev)
 export LESS_TERMCAP_mh=$(tput dim)
 
-# colorizes cat output replacing it with bat
-alias cat='bat -pp'
+# colorizes cat output replacing it with bat (hanya kalau bat terpasang)
+if command -q bat
+    alias cat='bat -pp'
+end
 
-starship init fish | source
+if command -q starship
+    starship init fish | source
+end
