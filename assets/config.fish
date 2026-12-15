@@ -1457,7 +1457,7 @@ Cg==
     printf '%s\n' $index > $index_file
     __morphshell_starship $accent
     if command -q tte
-        tte --frame-rate 666 -i ~/.config/morphshell --random-effect
+        tte --frame-rate 666 -i ~/.config/morphshell --random-effect; printf "\033[K"
     else if test -r ~/.config/morphshell
         command cat ~/.config/morphshell
     end
