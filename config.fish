@@ -195,7 +195,12 @@ function __morphshell_info --argument-names accent theme_name
     echo $info_line
     set_color normal
     set_color --italics $accent
-    echo "  \"$quote\""
+    printf '  "'
+    for ch in (string split '' -- $quote)
+        printf '%s' $ch
+        sleep 0.02
+    end
+    echo '"' 
     set_color normal
     echo
 end
