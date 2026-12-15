@@ -152,19 +152,29 @@ function __morphshell_info --argument-names accent theme_name
         "Ketik dengan sadar, jalankan dengan tanggung jawab." \
         "Hari ini belajar, besok mengajar." \
         "Batasmu hanya sejauh rasa penasaranmu." \
-        "Tetap rendah hati, setinggi apa pun aksesmu."
+        "Tetap rendah hati, setinggi apa pun aksesmu." \
+        "Hacking is not a crime, curiosity is not a crime." — Emmanuel Goldstein \
+        "The best way to predict the future is to invent it." — Alan Kay \
+        "Stay hungry, stay foolish." — Steve Jobs \
+        "Information wants to be free." — Stewart Brand \
+        "Privacy is necessary for an open society." — Eric Hughes \
+        "Code is law." — Lawrence Lessig \
+        "We are all hackers in our own way." — Kevin Mitnick \
+        "Security is a process, not a product." — Bruce Schneier \
+        "Trust, but verify." — Ronald Reagan \
+        "The quieter you become, the more you can hear." — Kali Linux
     mkdir -p ~/.config
     set -l motto_file ~/.config/morphshell-motto-index
     set -l motto_last -1
     if test -r $motto_file
         read motto_last < $motto_file
     end
-    if not contains -- $motto_last 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29
+    if not contains -- $motto_last 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39
         set motto_last -1
     end
-    set -l motto_index (random 0 29)
+    set -l motto_index (random 0 39)
     while test $motto_index -eq $motto_last
-        set motto_index (random 0 29)
+        set motto_index (random 0 39)
     end
     printf '%s\n' $motto_index > $motto_file
     set -l quote $quotes[(math $motto_index + 1)]
@@ -205,9 +215,9 @@ function fish_greeting
     if not contains -- $last 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29
         set last -1
     end
-    set -l index (random 0 29)
+    set -l index (random 0 39)
     while test $index -eq $last
-        set index (random 0 29)
+        set index (random 0 39)
     end
     set -l theme_name CYBER
     set -l accent 00d7ff
