@@ -181,7 +181,7 @@ function __morphshell_info --argument-names accent theme_name
 
     echo
     set_color --bold $accent
-    echo "  $salam, CrackMe  •  tema $theme_name"
+    echo "  $salam, CrackMe"
     set_color normal
     set_color --dim white
     echo "  $tanggal"
