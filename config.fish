@@ -198,7 +198,7 @@ function __morphshell_info --argument-names accent theme_name
     printf '  "'
     for ch in (string split '' -- $quote)
         printf '%s' $ch
-        sleep 0.02
+        sleep 0.06
     end
     echo '"' 
     set_color normal
