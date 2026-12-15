@@ -181,18 +181,20 @@ function __morphshell_info --argument-names accent theme_name
 
     echo
     set_color --bold $accent
-    echo "  $salam, CrackMe"
+    echo "  CrackMe@GsmXteaM"
     set_color normal
     set_color --dim white
-    echo "  $tanggal"
-    set -l info_line "  $storage"
+    echo "  ─────────────────"
+    echo "  OS: Termux Android"
+    echo "  Shell: fish"
+    echo "  Tanggal: $tanggal"
+    echo "  $storage"
     if test -n "$baterai"
-        set info_line "$info_line  •  $baterai"
+        echo "  $baterai"
     end
     if test -n "$ip"
-        set info_line "$info_line  •  IP $ip"
+        echo "  IP: $ip"
     end
-    echo $info_line
     set_color normal
     set_color --italics $accent
     printf '  "'
