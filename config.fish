@@ -76,7 +76,7 @@ function __morphshell_info --argument-names accent theme_name
     end
     set -l hari Senin Selasa Rabu Kamis Jumat Sabtu Minggu
     set -l day_index (date +%u)
-    set -l tanggal "$hari[$day_index], "(date '+%d-%m-%Y • %H:%M')
+    set -l tanggal "$hari[$day_index], "(date '+%d-%m-%Y')
 
     set -l baterai ""
     if command -q termux-battery-status
