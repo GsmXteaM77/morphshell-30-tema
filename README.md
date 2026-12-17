@@ -57,6 +57,11 @@ Tutup Termux, buka lagi, lalu ketik `clear` berkali-kali untuk berganti tema. Pe
 - `assets/colors.properties` dan `assets/starship.toml` — dari repo MorphShell asli
 - `config.fish` — salinan file utama di root, untuk pasang cepat pakai `curl`
 - `themes/` — 30 file banner `.bin` (teks ANSI) sebagai sumber tema
+- [`CHANGELOG.md`](CHANGELOG.md) — catatan perubahan
+
+## Changelog
+
+Lihat [CHANGELOG.md](CHANGELOG.md) untuk catatan perubahan.
 
 ## Kredit
 
